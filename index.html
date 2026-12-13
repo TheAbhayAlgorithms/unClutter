@@ -415,7 +415,7 @@
     .duration-choices {
       display: flex;
       gap: 8px;
-      margin: 0 0 24px;
+      margin: 0 0 12px;
       padding: 5px;
       border-radius: 999px;
       background: var(--soft-control);
@@ -438,6 +438,41 @@
       color: var(--accent);
       box-shadow: 0 3px 12px rgba(0,0,0,.1);
     }
+
+    .custom-duration {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 0 24px;
+    }
+
+    .custom-duration label { color: var(--muted); font-size: 13px; }
+
+    .custom-duration input {
+      width: 82px;
+      height: 36px;
+      padding: 0 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--field);
+      color: var(--ink);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .duration-set {
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .duration-set:hover { filter: brightness(1.08); }
 
     .timer-actions { display: flex; justify-content: center; gap: 10px; }
     .timer-button { min-width: 102px; padding: 13px 20px; font-size: 14px; }
@@ -543,6 +578,11 @@
           <button class="duration-choice" type="button" data-minutes="25" aria-pressed="true">25 min</button>
           <button class="duration-choice" type="button" data-minutes="50" aria-pressed="false">50 min</button>
         </div>
+        <form class="custom-duration" id="customDurationForm">
+          <label for="customMinutes">Custom</label>
+          <input id="customMinutes" type="number" min="1" step="1" inputmode="numeric" placeholder="Minutes" required>
+          <button class="duration-set" type="submit">Set</button>
+        </form>
         <div class="timer-actions">
           <button class="timer-button" id="startPauseButton" type="button">Start</button>
           <button class="timer-button secondary" id="resetButton" type="button">Reset</button>
@@ -580,6 +620,8 @@
       const ringProgress = document.getElementById("ringProgress");
       const startPauseButton = document.getElementById("startPauseButton");
       const completionMessage = document.getElementById("completionMessage");
+      const customDurationForm = document.getElementById("customDurationForm");
+      const customMinutesInput = document.getElementById("customMinutes");
       const ringCircumference = 2 * Math.PI * 47;
       let tasks = [];
       let duration = 25 * 60;
@@ -886,12 +928,33 @@
           if (running) return;
           duration = Number(button.dataset.minutes) * 60;
           remaining = duration;
+          customMinutesInput.value = "";
+          customMinutesInput.setCustomValidity("");
           document.querySelectorAll(".duration-choice").forEach(choice => {
             choice.setAttribute("aria-pressed", String(choice === button));
           });
           completionMessage.classList.remove("visible");
           renderTimer();
         });
+      });
+
+      customDurationForm.addEventListener("submit", event => {
+        event.preventDefault();
+        if (running) return;
+        const minutes = customMinutesInput.valueAsNumber;
+        if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * 60)) {
+          customMinutesInput.setCustomValidity("Enter a whole number of minutes within the supported range.");
+          customMinutesInput.reportValidity();
+          return;
+        }
+        customMinutesInput.setCustomValidity("");
+        duration = minutes * 60;
+        remaining = duration;
+        document.querySelectorAll(".duration-choice").forEach(choice => {
+          choice.setAttribute("aria-pressed", "false");
+        });
+        completionMessage.classList.remove("visible");
+        renderTimer();
       });
 
       renderCurrentDate();
