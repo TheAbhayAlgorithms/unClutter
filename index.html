@@ -237,7 +237,7 @@
       place-items: center;
       padding: 0;
       border: 1.5px solid #dedede;
-      border-radius: 50%;
+      border-radius: 6px;
       background: transparent;
       color: #45583d;
       cursor: pointer;
@@ -292,10 +292,11 @@
     .add-task {
       display: flex;
       gap: 9px;
-      margin-top: 15px;
-      padding: 5px;
+      margin-top: 0;
+      padding: 10px 0;
       border: 0;
-      border-radius: 999px;
+      border-bottom: 2px dotted var(--line);
+      border-radius: 0;
       background: transparent;
       box-shadow: none;
       transition: background .25s ease;
@@ -330,8 +331,8 @@
     }
 
     .add-button {
-      width: 43px;
-      height: 43px;
+      width: 36px;
+      height: 36px;
       flex: 0 0 auto;
     }
 
@@ -359,7 +360,7 @@
 
     .timer-ring { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
     .ring-track, .ring-progress { fill: none; stroke-width: 2; }
-    .ring-track { stroke: rgba(255,255,255,.27); }
+    .ring-track { stroke: var(--line); }
     .ring-progress {
       stroke: var(--accent);
       stroke-linecap: round;
@@ -368,7 +369,7 @@
 
     .timer-readout {
       position: absolute;
-      color: #fff;
+      color: var(--ink);
       font-variant-numeric: tabular-nums;
       font-size: clamp(58px, 17vw, 82px);
       font-weight: 350;
@@ -390,7 +391,7 @@
       border: 0;
       border-radius: 999px;
       background: transparent;
-      color: rgba(255,255,255,.77);
+      color: var(--muted);
       font-size: 13px;
       cursor: pointer;
       transition: .2s ease;
@@ -404,13 +405,13 @@
 
     .timer-actions { display: flex; justify-content: center; gap: 10px; }
     .timer-button { min-width: 102px; padding: 13px 20px; font-size: 14px; }
-    .timer-button.secondary { background: rgba(255,255,255,.2); color: #fff; }
-    .timer-button.secondary:hover { background: rgba(255,255,255,.3); }
+    .timer-button.secondary { background: var(--field); color: var(--ink); }
+    .timer-button.secondary:hover { background: var(--soft-control); }
 
     .completion-message {
       min-height: 22px;
       margin: 17px 0 0;
-      color: #fff;
+      color: var(--muted);
       font-size: 14px;
       text-align: center;
       opacity: 0;
@@ -420,7 +421,7 @@
 
     footer {
       padding-top: 28px;
-      color: rgba(255,255,255,.75);
+      color: var(--muted);
       font-size: 11px;
       letter-spacing: .025em;
       text-align: center;
@@ -432,9 +433,8 @@
     }
 
     @media (max-width: 380px) {
-      .app-shell { width: min(100% - 28px, 520px); padding-top: 20px; }
-      .screen-switcher { margin: 20px 0 24px; }
-      .task-card { padding-right: 17px; padding-left: 17px; }
+      .app-shell { width: min(100% - 28px, 440px); padding-top: 20px; }
+      .screen-switcher { margin: 16px 0 28px; }
       .timer-actions { gap: 7px; }
       .timer-button { min-width: 90px; padding: 12px 15px; }
     }
