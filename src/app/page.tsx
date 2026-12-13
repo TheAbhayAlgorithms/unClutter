@@ -14,6 +14,10 @@ import {
 type Theme = "light" | "dark";
 type TaskFilter = "all" | "remaining" | "completed";
 type Screen = "tasks" | "focus";
+type DeferredInstallPrompt = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+};
 
 type Task = {
   id: string;
@@ -159,6 +163,32 @@ function saveThemePreference(theme: Theme): void {
   window.dispatchEvent(new Event("unclutter-theme-change"));
 }
 
+function getInstallationSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
+  const navigatorWithStandalone = window.navigator as Navigator & {
+    standalone?: boolean;
+  };
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    navigatorWithStandalone.standalone === true
+  );
+}
+
+function getServerInstallationSnapshot(): boolean {
+  return false;
+}
+
+function subscribeToInstallation(listener: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const displayMode = window.matchMedia("(display-mode: standalone)");
+  window.addEventListener("appinstalled", listener);
+  displayMode.addEventListener("change", listener);
+  return () => {
+    window.removeEventListener("appinstalled", listener);
+    displayMode.removeEventListener("change", listener);
+  };
+}
+
 function formatAddedTime(timestamp: number): string | null {
   const date = new Date(timestamp);
   if (!Number.isFinite(date.getTime())) return null;
@@ -180,6 +210,11 @@ export default function Home() {
     getThemeSnapshot,
     getServerThemeSnapshot,
   );
+  const isInstalled = useSyncExternalStore(
+    subscribeToInstallation,
+    getInstallationSnapshot,
+    getServerInstallationSnapshot,
+  );
   const [taskText, setTaskText] = useState("");
   const [removingTaskIds, setRemovingTaskIds] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<TaskFilter>("all");
@@ -190,6 +225,9 @@ export default function Home() {
   const [remaining, setRemaining] = useState(INITIAL_DURATION);
   const [running, setRunning] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [installPrompt, setInstallPrompt] =
+    useState<DeferredInstallPrompt | null>(null);
+  const [installMessage, setInstallMessage] = useState("");
 
   const taskInputRef = useRef<HTMLInputElement>(null);
   const filterControlRef = useRef<HTMLDivElement>(null);
@@ -206,6 +244,20 @@ export default function Home() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    const handleInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as DeferredInstallPrompt);
+    };
+    const handleInstalled = () => setInstallPrompt(null);
+    window.addEventListener("beforeinstallprompt", handleInstallPrompt);
+    window.addEventListener("appinstalled", handleInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleInstallPrompt);
+      window.removeEventListener("appinstalled", handleInstalled);
+    };
+  }, []);
 
   useEffect(() => {
     const updateDate = () => setNow(new Date());
@@ -441,6 +493,35 @@ export default function Home() {
     saveThemePreference(nextTheme);
   };
 
+  const handleInstall = async () => {
+    setInstallMessage("");
+    if (installPrompt) {
+      try {
+        await installPrompt.prompt();
+        const { outcome } = await installPrompt.userChoice;
+        setInstallPrompt(null);
+        if (outcome === "accepted") {
+          setInstallMessage("UnClutter was added to your home screen.");
+        }
+      } catch (error) {
+        console.error("Could not start app installation.", error);
+        setInstallMessage(
+          "Could not start installation. Use your browser menu to install.",
+        );
+      }
+      return;
+    }
+
+    const isIOS =
+      /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    setInstallMessage(
+      isIOS
+        ? "Tap Share, then Add to Home Screen to install UnClutter."
+        : "Open your browser menu and choose Install app or Add to Home Screen.",
+    );
+  };
+
   const visibleTasks = tasks.filter((task) => {
     if (filter === "remaining") return !task.completed;
     if (filter === "completed") return task.completed;
@@ -497,34 +578,63 @@ export default function Home() {
           </div>
           <span className="brand-byline">by abhayrajsingh</span>
         </div>
-        <button
-          className="theme-toggle"
-          type="button"
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          title="Toggle light and dark mode"
-          onClick={changeTheme}
-        >
-          <svg
-            id="themeIcon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        <div className="topbar-actions">
+          {!isInstalled && (
+            <button
+              className="install-button"
+              type="button"
+              aria-label="Install UnClutter"
+              title="Install UnClutter"
+              onClick={handleInstall}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" />
+              </svg>
+              <span>Install</span>
+            </button>
+          )}
+          <button
+            className="theme-toggle"
+            type="button"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title="Toggle light and dark mode"
+            onClick={changeTheme}
           >
-            {theme === "dark" ? (
-              <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
-            ) : (
-              <>
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-              </>
-            )}
-          </svg>
-        </button>
+            <svg
+              id="themeIcon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {theme === "dark" ? (
+                <path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" />
+              ) : (
+                <>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42-1.42" />
+                </>
+              )}
+            </svg>
+          </button>
+        </div>
       </header>
+      {installMessage && (
+        <p className="install-feedback" role="status">
+          {installMessage}
+        </p>
+      )}
 
       <nav className="screen-switcher" aria-label="Choose screen" role="tablist">
         <button

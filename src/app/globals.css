@@ -130,6 +130,41 @@
     .theme-toggle:active { transform: scale(.94); }
     .theme-toggle svg { width: 19px; height: 19px; }
 
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-button {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--field);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+    }
+
+    .install-button:hover { background: var(--soft-control); color: var(--ink); }
+    .install-button:active { transform: scale(.96); }
+    .install-button svg { width: 15px; height: 15px; }
+
+    .install-feedback {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
     .screen-switcher {
       align-self: center;
       display: flex;
