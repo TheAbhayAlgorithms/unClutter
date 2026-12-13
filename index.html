@@ -289,6 +289,14 @@
 
     .task-row.completed .task-name { color: var(--muted); text-decoration: line-through; }
 
+    .task-time {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     .delete-task {
       width: 34px;
       height: 34px;
@@ -656,6 +664,26 @@
           name.className = "task-name";
           name.textContent = task.text;
 
+          const addedTime = document.createElement("time");
+          addedTime.className = "task-time";
+          if (typeof task.addedAt === "number") {
+            const date = new Date(task.addedAt);
+            if (Number.isFinite(date.getTime())) {
+              const formattedTime = new Intl.DateTimeFormat("en-GB", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23"
+              }).format(date);
+              addedTime.dateTime = date.toISOString();
+              addedTime.textContent = formattedTime;
+              addedTime.setAttribute("aria-label", `Added at ${formattedTime}`);
+            } else {
+              addedTime.hidden = true;
+            }
+          } else {
+            addedTime.hidden = true;
+          }
+
           const remove = document.createElement("button");
           remove.className = "delete-task";
           remove.type = "button";
@@ -670,7 +698,7 @@
             }, 180);
           });
 
-          row.append(check, name, remove);
+          row.append(check, name, addedTime, remove);
           taskList.append(row);
         });
       }
@@ -713,7 +741,12 @@
         event.preventDefault();
         const text = taskInput.value.trim();
         if (!text) return;
-        tasks.push({ id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, text, completed: false });
+        tasks.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+          text,
+          completed: false,
+          addedAt: Date.now()
+        });
         saveTasks();
         renderTasks();
         taskInput.value = "";
