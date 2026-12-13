@@ -133,12 +133,20 @@
     }
 
     h1 {
-      margin: 0 0 22px 2px;
+      margin: 0;
       color: var(--ink);
       font-size: clamp(38px, 10vw, 48px);
       line-height: 1.05;
       letter-spacing: -.065em;
       font-weight: 620;
+    }
+
+    .date-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 2px 48px;
     }
 
     h1::after {
@@ -150,6 +158,22 @@
       border-radius: 50%;
       background: var(--accent);
     }
+
+    .current-date {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding-top: 2px;
+      color: var(--muted);
+      font-size: clamp(16px, 4.7vw, 20px);
+      font-weight: 550;
+      line-height: 1.15;
+      letter-spacing: -.03em;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .current-date span:last-child { opacity: .72; }
 
     .task-card {
       overflow: hidden;
@@ -464,7 +488,13 @@
 
     <main>
       <section class="screen" id="tasksScreen" role="tabpanel" aria-labelledby="tasksTab">
-        <h1>Today</h1>
+        <div class="date-heading">
+          <h1 id="weekdayHeading"></h1>
+          <time class="current-date" id="calendarDate">
+            <span id="monthDay"></span>
+            <span id="currentYear"></span>
+          </time>
+        </div>
         <div class="task-toolbar">
           <div class="filter-control">
             <button class="filter-button" id="filterButton" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="filterMenu">
@@ -521,6 +551,10 @@
       const root = document.documentElement;
       const taskList = document.getElementById("taskList");
       const emptyState = document.getElementById("emptyState");
+      const weekdayHeading = document.getElementById("weekdayHeading");
+      const calendarDate = document.getElementById("calendarDate");
+      const monthDay = document.getElementById("monthDay");
+      const currentYear = document.getElementById("currentYear");
       const filterButton = document.getElementById("filterButton");
       const filterMenu = document.getElementById("filterMenu");
       const filterLabel = document.getElementById("filterLabel");
@@ -568,6 +602,24 @@
         } catch (error) {
           console.error("Could not save tasks.", error);
         }
+      }
+
+      function renderCurrentDate() {
+        const now = new Date();
+        weekdayHeading.textContent = new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(now);
+        monthDay.textContent = new Intl.DateTimeFormat("en-US", { month: "long", day: "2-digit" }).format(now);
+        currentYear.textContent = String(now.getFullYear());
+        calendarDate.dateTime = [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, "0"),
+          String(now.getDate()).padStart(2, "0")
+        ].join("-");
+        calendarDate.setAttribute("aria-label", new Intl.DateTimeFormat("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric"
+        }).format(now));
       }
 
       function renderTasks() {
@@ -802,6 +854,8 @@
         });
       });
 
+      renderCurrentDate();
+      window.setInterval(renderCurrentDate, 60 * 1000);
       loadTasks();
       renderTasks();
       renderTimer();
