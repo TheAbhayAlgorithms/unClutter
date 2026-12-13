@@ -645,12 +645,29 @@
       </section>
 
       <section class="screen focus-screen" id="focusScreen" role="tabpanel" aria-labelledby="focusTab" hidden>
-        <div class="timer-wrap" aria-label="Focus countdown">
-          <svg class="timer-ring" viewBox="0 0 100 100" aria-hidden="true">
-            <circle class="ring-track" cx="50" cy="50" r="47"></circle>
-            <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="47"></circle>
-          </svg>
-          <div class="timer-readout" id="timerReadout" role="timer" aria-live="off">25:00</div>
+        <div class="timer-card">
+          <div class="timer-card-controls">
+            <button class="timer-icon" id="resetButton" type="button" aria-label="Reset timer" title="Reset timer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+            </button>
+            <button class="timer-icon" id="startPauseButton" type="button" aria-label="Start focus timer" title="Start focus timer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5a1 1 0 0 1 1.5-.86l10 6.5a1 1 0 0 1 0 1.72l-10 6.5A1 1 0 0 1 8 18.5z"></path></svg>
+            </button>
+          </div>
+          <div class="timer-wrap" aria-label="Focus countdown">
+            <svg class="timer-ring" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="dial-face" cx="50" cy="50" r="39"></circle>
+              <g id="timerTicks"></g>
+            </svg>
+            <div class="timer-display" role="timer" aria-live="off">
+              <span class="timer-readout" id="timerReadout">25</span>
+              <span class="timer-unit">mins</span>
+            </div>
+          </div>
+          <div class="timer-adjustments">
+            <button class="timer-adjustment" id="minusFive" type="button" aria-label="Decrease duration by 5 minutes">-5</button>
+            <button class="timer-adjustment" id="plusFive" type="button" aria-label="Increase duration by 5 minutes">+5</button>
+          </div>
         </div>
         <div class="duration-choices" role="group" aria-label="Focus duration">
           <button class="duration-choice" type="button" data-minutes="15" aria-pressed="false">15 min</button>
@@ -662,10 +679,6 @@
           <input id="customMinutes" type="number" min="1" step="1" inputmode="numeric" placeholder="Minutes" required>
           <button class="duration-set" type="submit">Set</button>
         </form>
-        <div class="timer-actions">
-          <button class="timer-button" id="startPauseButton" type="button">Start</button>
-          <button class="timer-button secondary" id="resetButton" type="button">Reset</button>
-        </div>
         <p class="completion-message" id="completionMessage" role="status">Focus complete</p>
       </section>
     </main>
