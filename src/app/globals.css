@@ -456,7 +456,7 @@
     .dial-gradient-bottom { stop-color: var(--dial-gradient-bottom); }
     .dial-tick {
       stroke: var(--dial-tick);
-      stroke-width: 1.8;
+      stroke-width: 2.2;
       transition: stroke .2s ease;
     }
     .dial-tick.elapsed { stroke: var(--dial-tick-elapsed); }

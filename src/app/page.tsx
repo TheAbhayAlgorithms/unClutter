@@ -25,7 +25,7 @@ type Task = {
 const TASK_STORAGE_KEY = "unclutter.tasks";
 const THEME_STORAGE_KEY = "unclutter.theme";
 const INITIAL_DURATION = 25 * 60;
-const TIMER_TICK_COUNT = 41;
+const TIMER_TICK_COUNT = 61;
 const EMPTY_TASKS: Task[] = [];
 
 const filterOptions: { value: TaskFilter; label: string }[] = [
@@ -769,6 +769,12 @@ export default function Home() {
                 <circle className="dial-face" cx="50" cy="50" r="49" />
                 <g>
                   {Array.from({ length: TIMER_TICK_COUNT }, (_, index) => {
+                    const tickOpacity =
+                      0.16 +
+                      0.84 *
+                        Math.sin(
+                          (Math.PI * index) / (TIMER_TICK_COUNT - 1),
+                        );
                     return (
                       <line
                         className={`dial-tick${index < elapsedTicks ? " elapsed" : ""}`}
@@ -777,7 +783,8 @@ export default function Home() {
                         x2="50"
                         y1="5"
                         y2="10"
-                        transform={`rotate(${-80 + index * 4} 50 50)`}
+                        opacity={tickOpacity}
+                        transform={`rotate(${-120 + index * 4} 50 50)`}
                       />
                     );
                   })}
