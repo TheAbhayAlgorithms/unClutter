@@ -25,6 +25,7 @@ type Task = {
 const TASK_STORAGE_KEY = "unclutter.tasks";
 const THEME_STORAGE_KEY = "unclutter.theme";
 const INITIAL_DURATION = 25 * 60;
+const TIMER_TICK_COUNT = 41;
 const EMPTY_TASKS: Task[] = [];
 
 const filterOptions: { value: TaskFilter; label: string }[] = [
@@ -447,7 +448,7 @@ export default function Home() {
           ? "Good afternoon"
           : "Good night";
   const elapsedTicks = Math.floor(
-    (duration > 0 ? (duration - remaining) / duration : 0) * 60,
+    (duration > 0 ? (duration - remaining) / duration : 0) * TIMER_TICK_COUNT,
   );
   const timerMinutes = Math.ceil(remaining / 60);
   const playPauseLabel = running ? "Pause focus timer" : "Start focus timer";
@@ -759,9 +760,15 @@ export default function Home() {
               onKeyDown={handleDialKeyDown}
             >
               <svg className="timer-ring" viewBox="0 0 100 100" aria-hidden="true">
-                <circle className="dial-face" cx="50" cy="50" r="39" />
+                <defs>
+                  <linearGradient id="dial-face-gradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop className="dial-gradient-top" offset="0%" />
+                    <stop className="dial-gradient-bottom" offset="100%" />
+                  </linearGradient>
+                </defs>
+                <circle className="dial-face" cx="50" cy="50" r="49" />
                 <g>
-                  {Array.from({ length: 60 }, (_, index) => {
+                  {Array.from({ length: TIMER_TICK_COUNT }, (_, index) => {
                     const majorTick = index % 5 === 0;
                     return (
                       <line
@@ -769,9 +776,9 @@ export default function Home() {
                         key={index}
                         x1="50"
                         x2="50"
-                        y1={majorTick ? "2" : "4"}
-                        y2={majorTick ? "10" : "8"}
-                        transform={`rotate(${index * 6} 50 50)`}
+                        y1={majorTick ? "4" : "5"}
+                        y2={majorTick ? "12" : "11"}
+                        transform={`rotate(${-170 + index * 4} 50 50)`}
                       />
                     );
                   })}
