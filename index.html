@@ -383,7 +383,7 @@
     .add-button svg { width: 19px; height: 19px; }
 
     .focus-screen {
-      min-height: 560px;
+      min-height: 500px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -709,12 +709,13 @@
       const tasksScreen = document.getElementById("tasksScreen");
       const focusScreen = document.getElementById("focusScreen");
       const timerReadout = document.getElementById("timerReadout");
-      const ringProgress = document.getElementById("ringProgress");
+      const timerTicks = document.getElementById("timerTicks");
       const startPauseButton = document.getElementById("startPauseButton");
+      const minusFiveButton = document.getElementById("minusFive");
+      const plusFiveButton = document.getElementById("plusFive");
       const completionMessage = document.getElementById("completionMessage");
       const customDurationForm = document.getElementById("customDurationForm");
       const customMinutesInput = document.getElementById("customMinutes");
-      const ringCircumference = 2 * Math.PI * 47;
       let tasks = [];
       let duration = 25 * 60;
       let remaining = duration;
@@ -723,6 +724,19 @@
       let running = false;
       let audioContext = null;
       let taskFilter = "all";
+      const timerTickElements = Array.from({ length: 60 }, (_, index) => {
+        const tick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        const majorTick = index % 5 === 0;
+        tick.setAttribute("x1", "50");
+        tick.setAttribute("x2", "50");
+        tick.setAttribute("y1", majorTick ? "2" : "4");
+        tick.setAttribute("y2", majorTick ? "10" : "8");
+        tick.setAttribute("transform", `rotate(${index * 6} 50 50)`);
+        tick.classList.add("dial-tick");
+        if (majorTick) tick.classList.add("major");
+        timerTicks.append(tick);
+        return tick;
+      });
 
       function loadTasks() {
         try {
