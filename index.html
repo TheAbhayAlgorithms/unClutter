@@ -359,7 +359,10 @@
     .add-task input::placeholder { color: var(--muted); opacity: .8; }
     .add-task:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
 
-    .add-button, .timer-button {
+    .add-button {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -372,14 +375,8 @@
       transition: transform .18s ease, filter .18s ease, background .22s ease;
     }
 
-    .add-button {
-      width: 36px;
-      height: 36px;
-      flex: 0 0 auto;
-    }
-
-    .add-button:hover, .timer-button:hover { filter: brightness(1.08); }
-    .add-button:active, .timer-button:active { transform: scale(.96); }
+    .add-button:hover { filter: brightness(1.08); }
+    .add-button:active { transform: scale(.96); }
     .add-button svg { width: 19px; height: 19px; }
 
     .focus-screen {
