@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
@@ -24,6 +25,7 @@ type Task = {
 const TASK_STORAGE_KEY = "unclutter.tasks";
 const THEME_STORAGE_KEY = "unclutter.theme";
 const INITIAL_DURATION = 25 * 60;
+const EMPTY_TASKS: Task[] = [];
 
 const filterOptions: { value: TaskFilter; label: string }[] = [
   { value: "all", label: "All tasks" },
@@ -42,6 +44,120 @@ function isTask(value: unknown): value is Task {
   );
 }
 
+let taskSnapshot: Task[] = EMPTY_TASKS;
+let taskSnapshotStorageValue: string | null | undefined;
+let taskStorageReadFailed = false;
+const taskListeners = new Set<() => void>();
+
+function getTasksSnapshot(): Task[] {
+  if (typeof window === "undefined" || taskStorageReadFailed) return taskSnapshot;
+
+  let stored: string | null;
+  try {
+    stored = window.localStorage.getItem(TASK_STORAGE_KEY);
+  } catch (error) {
+    taskStorageReadFailed = true;
+    console.error("Could not load saved tasks.", error);
+    return taskSnapshot;
+  }
+  if (stored === taskSnapshotStorageValue) return taskSnapshot;
+
+  taskSnapshotStorageValue = stored;
+  try {
+    const parsed: unknown = stored ? JSON.parse(stored) : [];
+    taskSnapshot = Array.isArray(parsed) ? parsed.filter(isTask) : [];
+  } catch (error) {
+    console.error("Could not load saved tasks.", error);
+    taskSnapshot = [];
+  }
+  return taskSnapshot;
+}
+
+function getServerTasksSnapshot(): Task[] {
+  return EMPTY_TASKS;
+}
+
+function subscribeToTasks(listener: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  taskListeners.add(listener);
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === TASK_STORAGE_KEY || event.key === null) listener();
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    taskListeners.delete(listener);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function updateTasks(update: (currentTasks: Task[]) => Task[]): void {
+  const nextTasks = update(getTasksSnapshot());
+  taskSnapshot = nextTasks;
+  try {
+    const serialized = JSON.stringify(nextTasks);
+    window.localStorage.setItem(TASK_STORAGE_KEY, serialized);
+    taskSnapshotStorageValue = serialized;
+    taskStorageReadFailed = false;
+  } catch (error) {
+    console.error("Could not save tasks.", error);
+  }
+  taskListeners.forEach((listener) => listener());
+}
+
+let themeOverride: Theme | null = null;
+let themeStorageReadFailed = false;
+
+function getThemeSnapshot(): Theme {
+  if (typeof window === "undefined") return "light";
+  if (themeOverride) return themeOverride;
+
+  let savedTheme: string | null = null;
+  if (!themeStorageReadFailed) {
+    try {
+      savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    } catch (error) {
+      themeStorageReadFailed = true;
+      console.error("Could not load theme preference.", error);
+    }
+  }
+  if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function getServerThemeSnapshot(): Theme {
+  return "light";
+}
+
+function subscribeToTheme(listener: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === THEME_STORAGE_KEY || event.key === null) {
+      themeOverride = null;
+      listener();
+    }
+  };
+  const handlePreference = () => listener();
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener("unclutter-theme-change", handlePreference);
+  mediaQuery.addEventListener("change", listener);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener("unclutter-theme-change", handlePreference);
+    mediaQuery.removeEventListener("change", listener);
+  };
+}
+
+function saveThemePreference(theme: Theme): void {
+  themeOverride = theme;
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch (error) {
+    console.error("Could not save theme preference.", error);
+  }
+  window.dispatchEvent(new Event("unclutter-theme-change"));
+}
+
 function formatAddedTime(timestamp: number): string | null {
   const date = new Date(timestamp);
   if (!Number.isFinite(date.getTime())) return null;
@@ -53,14 +169,21 @@ function formatAddedTime(timestamp: number): string | null {
 }
 
 export default function Home() {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [tasksLoaded, setTasksLoaded] = useState(false);
+  const tasks = useSyncExternalStore(
+    subscribeToTasks,
+    getTasksSnapshot,
+    getServerTasksSnapshot,
+  );
+  const theme = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
+  );
   const [taskText, setTaskText] = useState("");
   const [removingTaskIds, setRemovingTaskIds] = useState<Set<string>>(new Set());
   const [filter, setFilter] = useState<TaskFilter>("all");
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [screen, setScreen] = useState<Screen>("tasks");
-  const [theme, setTheme] = useState<Theme>("light");
   const [now, setNow] = useState<Date | null>(null);
   const [duration, setDuration] = useState(INITIAL_DURATION);
   const [remaining, setRemaining] = useState(INITIAL_DURATION);
@@ -75,43 +198,6 @@ export default function Home() {
   const endsAtRef = useRef<number | null>(null);
   const timerIntervalRef = useRef<number | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(TASK_STORAGE_KEY);
-      const parsed: unknown = saved ? JSON.parse(saved) : [];
-      setTasks(Array.isArray(parsed) ? parsed.filter(isTask) : []);
-    } catch (error) {
-      console.error("Could not load saved tasks.", error);
-    } finally {
-      setTasksLoaded(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!tasksLoaded) return;
-    try {
-      window.localStorage.setItem(TASK_STORAGE_KEY, JSON.stringify(tasks));
-    } catch (error) {
-      console.error("Could not save tasks.", error);
-    }
-  }, [tasks, tasksLoaded]);
-
-  useEffect(() => {
-    let savedTheme: string | null = null;
-    try {
-      savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-    } catch (error) {
-      console.error("Could not load theme preference.", error);
-    }
-    setTheme(
-      savedTheme === "light" || savedTheme === "dark"
-        ? savedTheme
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light",
-    );
-  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -285,7 +371,7 @@ export default function Home() {
     if (!text) return;
     const id =
       window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
-    setTasks((currentTasks) => [
+    updateTasks((currentTasks) => [
       ...currentTasks,
       { id, text, completed: false, addedAt: Date.now() },
     ]);
@@ -294,7 +380,7 @@ export default function Home() {
   };
 
   const toggleTask = (taskId: string) => {
-    setTasks((currentTasks) =>
+    updateTasks((currentTasks) =>
       currentTasks.map((task) =>
         task.id === taskId ? { ...task, completed: !task.completed } : task,
       ),
@@ -304,7 +390,7 @@ export default function Home() {
   const deleteTask = (taskId: string) => {
     setRemovingTaskIds((currentIds) => new Set(currentIds).add(taskId));
     window.setTimeout(() => {
-      setTasks((currentTasks) =>
+      updateTasks((currentTasks) =>
         currentTasks.filter((task) => task.id !== taskId),
       );
       setRemovingTaskIds((currentIds) => {
@@ -317,12 +403,7 @@ export default function Home() {
 
   const changeTheme = () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
-    setTheme(nextTheme);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    } catch (error) {
-      console.error("Could not save theme preference.", error);
-    }
+    saveThemePreference(nextTheme);
   };
 
   const visibleTasks = tasks.filter((task) => {
