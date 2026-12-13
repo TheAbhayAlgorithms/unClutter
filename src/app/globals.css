@@ -16,6 +16,12 @@
       --dial-bg: #151515;
       --dial-text: #fff;
       --dial-tick: #686868;
+      --dial-tick-elapsed: #b7b7b7;
+      --dial-gradient-top: #101010;
+      --dial-gradient-bottom: #292929;
+      --timer-icon-bg: #e7e7e7;
+      --timer-button-top: #e7e7e7;
+      --timer-button-bottom: #fff;
     }
 
     :root[data-theme="dark"] {
@@ -33,6 +39,12 @@
       --dial-bg: #000;
       --dial-text: #fff;
       --dial-tick: #5b5b5b;
+      --dial-tick-elapsed: #929292;
+      --dial-gradient-top: #000;
+      --dial-gradient-bottom: #171717;
+      --timer-icon-bg: #262626;
+      --timer-button-top: #252525;
+      --timer-button-bottom: #121212;
     }
 
     * { box-sizing: border-box; }
@@ -381,34 +393,39 @@
     }
 
     .timer-card {
-      width: min(100%, 340px);
+      position: relative;
+      width: min(100%, 410px);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px;
+      padding: 40px 20px 24px;
       border: 1px solid var(--line);
-      border-radius: 34px;
+      border-radius: 48px;
       background: var(--card);
       box-shadow: var(--shadow);
     }
 
     .timer-card-controls {
-      width: 100%;
+      position: absolute;
+      z-index: 1;
+      top: 20px;
+      right: 20px;
+      left: 20px;
+      height: 66px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 2px 2px 0;
     }
 
     .timer-icon {
-      width: 46px;
-      height: 46px;
+      width: 66px;
+      height: 66px;
       display: grid;
       place-items: center;
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: var(--soft-control);
+      background: var(--timer-icon-bg);
       color: var(--muted);
       cursor: pointer;
       transition: transform .18s ease, background .18s ease, color .18s ease;
@@ -416,15 +433,15 @@
 
     .timer-icon:hover { background: var(--field); color: var(--ink); }
     .timer-icon:active { transform: scale(.94); }
-    .timer-icon svg { width: 22px; height: 22px; }
+    .timer-icon svg { width: 30px; height: 30px; }
 
     .timer-wrap {
       position: relative;
-      width: min(72vw, 280px);
+      width: min(89%, 326px);
       aspect-ratio: 1;
       display: grid;
       place-items: center;
-      margin: 8px auto 18px;
+      margin: 0 auto 24px;
       border-radius: 50%;
       cursor: ew-resize;
       touch-action: pan-y;
@@ -434,14 +451,16 @@
     .timer-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
     .timer-ring { width: 100%; height: 100%; overflow: visible; }
-    .dial-face { fill: var(--dial-bg); }
+    .dial-face { fill: url(#dial-face-gradient); }
+    .dial-gradient-top { stop-color: var(--dial-gradient-top); }
+    .dial-gradient-bottom { stop-color: var(--dial-gradient-bottom); }
     .dial-tick {
       stroke: var(--dial-tick);
-      stroke-width: 2;
+      stroke-width: 2.5;
       transition: stroke .2s ease;
     }
-    .dial-tick.major { stroke-width: 3; }
-    .dial-tick.elapsed { stroke: var(--accent); }
+    .dial-tick.major { stroke-width: 3.5; }
+    .dial-tick.elapsed { stroke: var(--dial-tick-elapsed); }
 
     .timer-display {
       position: absolute;
@@ -449,20 +468,21 @@
       flex-direction: column;
       align-items: center;
       color: var(--dial-text);
+      transform: translateY(8px);
     }
 
     .timer-readout {
       font-variant-numeric: tabular-nums;
-      font-size: clamp(68px, 21vw, 96px);
+      font-size: clamp(88px, 30vw, 128px);
       font-weight: 700;
       line-height: .92;
       letter-spacing: -.07em;
     }
 
     .timer-unit {
-      margin-top: 9px;
+      margin-top: 10px;
       color: rgba(255,255,255,.55);
-      font-size: 17px;
+      font-size: 26px;
       font-weight: 400;
     }
 
@@ -474,14 +494,14 @@
 
     .timer-adjustment {
       min-width: 0;
-      min-height: 64px;
+      min-height: 104px;
       flex: 1;
       border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--field);
+      border-radius: 24px;
+      background: linear-gradient(180deg, var(--timer-button-top), var(--timer-button-bottom));
       color: var(--ink);
-      box-shadow: 0 2px 3px rgba(0,0,0,.1);
-      font-size: 34px;
+      box-shadow: 0 2px 3px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.75);
+      font-size: 44px;
       font-weight: 650;
       line-height: 1;
       cursor: pointer;
@@ -530,8 +550,12 @@
     @media (max-width: 380px) {
       .app-shell { width: min(100% - 28px, 440px); padding-top: 20px; }
       .screen-switcher { margin: 16px 0 28px; }
-      .timer-card { padding: 12px; }
-      .timer-adjustment { min-height: 58px; }
+      .timer-card { padding: 36px 16px 20px; border-radius: 40px; }
+      .timer-card-controls { top: 16px; right: 16px; left: 16px; }
+      .timer-icon { width: 58px; height: 58px; }
+      .timer-wrap { width: min(89%, 300px); margin-bottom: 20px; }
+      .timer-adjustment { min-height: 82px; border-radius: 20px; font-size: 38px; }
+      .timer-unit { font-size: 22px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
