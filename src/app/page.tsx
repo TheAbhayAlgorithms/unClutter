@@ -777,8 +777,8 @@ export default function Home() {
                         x1="50"
                         x2="50"
                         y1={majorTick ? "4" : "5"}
-                        y2={majorTick ? "12" : "11"}
-                        transform={`rotate(${-170 + index * 4} 50 50)`}
+                        y2={majorTick ? "11" : "10"}
+                        transform={`rotate(${-80 + index * 4} 50 50)`}
                       />
                     );
                   })}

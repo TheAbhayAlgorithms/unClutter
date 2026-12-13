@@ -456,10 +456,10 @@
     .dial-gradient-bottom { stop-color: var(--dial-gradient-bottom); }
     .dial-tick {
       stroke: var(--dial-tick);
-      stroke-width: 2.5;
+      stroke-width: 1.8;
       transition: stroke .2s ease;
     }
-    .dial-tick.major { stroke-width: 3.5; }
+    .dial-tick.major { stroke-width: 2.4; }
     .dial-tick.elapsed { stroke: var(--dial-tick-elapsed); }
 
     .timer-display {
