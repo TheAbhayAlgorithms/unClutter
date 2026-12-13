@@ -838,8 +838,8 @@ export default function Home() {
             </div>
             <span className="sr-only" id="dialInstructions">
               Drag left to decrease or right to increase the duration by one
-              minute per 12 pixels. Use the left and right arrow keys to adjust
-              by one minute.
+              minute per 12 pixels. Double tap the center to set one minute.
+              Use the left and right arrow keys to adjust by one minute.
             </span>
             <div className="timer-adjustments">
               <button
