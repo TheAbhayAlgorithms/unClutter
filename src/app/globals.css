@@ -99,8 +99,14 @@
       font-weight: 400;
       letter-spacing: .015em;
       line-height: 1;
-      opacity: .72;
+      opacity: .48;
+      transition: color .2s ease, opacity .2s ease;
     }
+
+    .brand-lockup:hover .brand-byline { color: var(--muted); opacity: .9; }
+
+    :root[data-theme="dark"] .brand-byline { opacity: .68; }
+    :root[data-theme="dark"] .brand-lockup:hover .brand-byline { opacity: .9; }
 
     .theme-toggle {
       width: 42px;
