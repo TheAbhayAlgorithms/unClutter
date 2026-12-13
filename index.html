@@ -152,6 +152,7 @@
     .greeting {
       margin: 0 2px 34px;
       color: var(--muted);
+      opacity: .72;
       font-size: clamp(18px, 5vw, 22px);
       font-weight: 500;
       line-height: 1.35;
@@ -191,7 +192,7 @@
 
     .task-toolbar {
       display: flex;
-      justify-content: flex-end;
+      justify-content: flex-start;
       margin: 0 0 8px;
     }
 
@@ -323,13 +324,6 @@
     .delete-task:hover { color: #c05f5f; background: rgba(192,95,95,.1); }
     .delete-task:active { transform: scale(.9); }
     .delete-task svg { width: 17px; height: 17px; }
-
-    .empty-state {
-      padding: 28px 4px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 14px;
-    }
 
     .add-task {
       display: flex;
@@ -527,7 +521,6 @@
         </div>
         <div class="task-card">
           <ul class="task-list" id="taskList" aria-label="Tasks"></ul>
-          <div class="empty-state" id="emptyState">Nothing to do. Enjoy the quiet.</div>
         </div>
         <form class="add-task" id="addTaskForm">
           <input id="taskInput" type="text" placeholder="Add a task" aria-label="Add a task" autocomplete="off" maxlength="240">
@@ -567,7 +560,6 @@
       const themeStorageKey = "unclutter.theme";
       const root = document.documentElement;
       const taskList = document.getElementById("taskList");
-      const emptyState = document.getElementById("emptyState");
       const weekdayHeading = document.getElementById("weekdayHeading");
       const calendarDate = document.getElementById("calendarDate");
       const monthDay = document.getElementById("monthDay");
@@ -643,11 +635,11 @@
       function renderGreeting() {
         const hour = new Date().getHours();
         if (hour >= 5 && hour < 12) {
-          greeting.textContent = "Good Morning ☀️ Sir!";
+          greeting.textContent = "Good morning";
         } else if (hour >= 12 && hour < 18) {
-          greeting.textContent = "Good Afternoon 🌤️ Sir!";
+          greeting.textContent = "Good afternoon";
         } else {
-          greeting.textContent = "Good night 🌙 Sir!";
+          greeting.textContent = "Good night";
         }
       }
 
@@ -658,12 +650,6 @@
           (taskFilter === "remaining" && !task.completed) ||
           (taskFilter === "completed" && task.completed)
         );
-        emptyState.hidden = visibleTasks.length > 0;
-        if (visibleTasks.length === 0 && tasks.length > 0) {
-          emptyState.textContent = taskFilter === "completed" ? "No completed tasks." : "No remaining tasks.";
-        } else {
-          emptyState.textContent = "Nothing to do. Enjoy the quiet.";
-        }
         visibleTasks.forEach(task => {
           const row = document.createElement("li");
           row.className = `task-row${task.completed ? " completed" : ""}`;
