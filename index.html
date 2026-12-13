@@ -146,7 +146,15 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin: 0 2px 48px;
+      margin: 0 2px 18px;
+    }
+
+    .greeting {
+      margin: 0 2px 34px;
+      color: var(--muted);
+      font-size: clamp(18px, 5vw, 22px);
+      font-weight: 500;
+      line-height: 1.35;
     }
 
     h1::after {
@@ -503,6 +511,7 @@
             <span id="currentYear"></span>
           </time>
         </div>
+        <p class="greeting" id="greeting"></p>
         <div class="task-toolbar">
           <div class="filter-control">
             <button class="filter-button" id="filterButton" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="filterMenu">
@@ -563,6 +572,7 @@
       const calendarDate = document.getElementById("calendarDate");
       const monthDay = document.getElementById("monthDay");
       const currentYear = document.getElementById("currentYear");
+      const greeting = document.getElementById("greeting");
       const filterButton = document.getElementById("filterButton");
       const filterMenu = document.getElementById("filterMenu");
       const filterLabel = document.getElementById("filterLabel");
@@ -628,6 +638,17 @@
           day: "numeric",
           year: "numeric"
         }).format(now));
+      }
+
+      function renderGreeting() {
+        const hour = new Date().getHours();
+        if (hour >= 5 && hour < 12) {
+          greeting.textContent = "Good Morning ☀️ Sir!";
+        } else if (hour >= 12 && hour < 18) {
+          greeting.textContent = "Good Afternoon 🌤️ Sir!";
+        } else {
+          greeting.textContent = "Good night 🌙 Sir!";
+        }
       }
 
       function renderTasks() {
@@ -888,7 +909,11 @@
       });
 
       renderCurrentDate();
-      window.setInterval(renderCurrentDate, 60 * 1000);
+      renderGreeting();
+      window.setInterval(() => {
+        renderCurrentDate();
+        renderGreeting();
+      }, 60 * 1000);
       loadTasks();
       renderTasks();
       renderTimer();
