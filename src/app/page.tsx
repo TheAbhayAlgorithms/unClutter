@@ -195,7 +195,10 @@ export default function Home() {
   const filterControlRef = useRef<HTMLDivElement>(null);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const timerDialRef = useRef<HTMLDivElement>(null);
-  const dragStartRef = useRef<{ x: number; minutes: number } | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number; minutes: number } | null>(
+    null,
+  );
+  const lastCenterTapRef = useRef<number | null>(null);
   const endsAtRef = useRef<number | null>(null);
   const timerIntervalRef = useRef<number | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -338,7 +341,11 @@ export default function Home() {
 
   const handleDialPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (running || (event.pointerType === "mouse" && event.button !== 0)) return;
-    dragStartRef.current = { x: event.clientX, minutes: duration / 60 };
+    dragStartRef.current = {
+      x: event.clientX,
+      y: event.clientY,
+      minutes: duration / 60,
+    };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
@@ -351,7 +358,34 @@ export default function Home() {
   };
 
   const stopDialDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const dragStart = dragStartRef.current;
     dragStartRef.current = null;
+    if (event.type === "pointerup" && dragStart && !running) {
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const centerX = bounds.left + bounds.width / 2;
+      const centerY = bounds.top + bounds.height / 2;
+      const centeredTap =
+        Math.hypot(event.clientX - centerX, event.clientY - centerY) <=
+        bounds.width * 0.22;
+      const stationaryTap =
+        Math.hypot(event.clientX - dragStart.x, event.clientY - dragStart.y) <=
+        8;
+      const tappedAt = Date.now();
+
+      if (centeredTap && stationaryTap) {
+        const previousTap = lastCenterTapRef.current;
+        if (previousTap !== null && tappedAt - previousTap <= 350) {
+          lastCenterTapRef.current = null;
+          setDurationInMinutes(1);
+        } else {
+          lastCenterTapRef.current = tappedAt;
+        }
+      } else {
+        lastCenterTapRef.current = null;
+      }
+    } else {
+      lastCenterTapRef.current = null;
+    }
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -451,6 +485,7 @@ export default function Home() {
     (duration > 0 ? (duration - remaining) / duration : 0) * TIMER_TICK_COUNT,
   );
   const timerMinutes = Math.ceil(remaining / 60);
+  const timerMinutesText = String(timerMinutes).padStart(2, "0");
   const playPauseLabel = running ? "Pause focus timer" : "Start focus timer";
 
   return (
@@ -797,7 +832,7 @@ export default function Home() {
                 </g>
               </svg>
               <div className="timer-display" aria-hidden="true">
-                <span className="timer-readout">{timerMinutes}</span>
+                <span className="timer-readout">{timerMinutesText}</span>
                 <span className="timer-unit">mins</span>
               </div>
             </div>
