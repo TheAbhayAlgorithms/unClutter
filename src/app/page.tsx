@@ -456,8 +456,11 @@ export default function Home() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand">
-          <span className="brand-accent">Un</span>Clutter
+        <div className="brand-lockup">
+          <div className="brand">
+            <span className="brand-accent">Un</span>Clutter
+          </div>
+          <span className="brand-byline">by abhayrajsingh</span>
         </div>
         <button
           className="theme-toggle"
@@ -829,8 +832,6 @@ export default function Home() {
           </p>
         </section>
       </main>
-
-      <footer>Made by Abhay Raj Singh</footer>
     </div>
   );
 }
