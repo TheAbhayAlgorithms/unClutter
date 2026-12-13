@@ -278,33 +278,46 @@ export default function Home() {
     return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
   }, [filterMenuOpen]);
 
-  const playCompletionSound = useCallback(() => {
+  const prepareCompletionSound = useCallback(() => {
     try {
       const audioContext =
         audioContextRef.current ?? new window.AudioContext();
       audioContextRef.current = audioContext;
       if (audioContext.state === "suspended") {
         void audioContext.resume().catch((error: unknown) => {
-          console.error("Could not resume focus completion sound.", error);
+          console.error("Could not enable focus completion beep.", error);
         });
       }
-      const startTime = audioContext.currentTime;
-      [659.25, 783.99].forEach((frequency, index) => {
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-        const noteStart = startTime + index * 0.22;
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(frequency, noteStart);
-        gain.gain.setValueAtTime(0.0001, noteStart);
-        gain.gain.exponentialRampToValueAtTime(0.08, noteStart + 0.035);
-        gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.55);
-        oscillator.connect(gain);
-        gain.connect(audioContext.destination);
-        oscillator.start(noteStart);
-        oscillator.stop(noteStart + 0.56);
-      });
     } catch (error) {
-      console.error("Could not play focus completion sound.", error);
+      console.error("Could not prepare focus completion beep.", error);
+    }
+  }, []);
+
+  const playCompletionSound = useCallback(async () => {
+    try {
+      const audioContext = audioContextRef.current;
+      if (!audioContext) {
+        throw new Error("Audio was not enabled when the timer started.");
+      }
+      if (audioContext.state === "suspended") await audioContext.resume();
+      if (audioContext.state !== "running") {
+        throw new Error(`Audio context is ${audioContext.state}.`);
+      }
+
+      const startTime = audioContext.currentTime + 0.02;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(880, startTime);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, startTime + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.5);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(startTime);
+      oscillator.stop(startTime + 0.51);
+    } catch (error) {
+      console.error("Could not play focus completion beep.", error);
     }
   }, []);
 
@@ -319,7 +332,7 @@ export default function Home() {
         endsAtRef.current = null;
         setRunning(false);
         setCompleted(true);
-        playCompletionSound();
+        void playCompletionSound();
       }
     };
     const intervalId = window.setInterval(tick, 250);
@@ -369,6 +382,7 @@ export default function Home() {
       setRunning(false);
       return;
     }
+    prepareCompletionSound();
     const nextRemaining = remaining === 0 ? duration : remaining;
     setRemaining(nextRemaining);
     endsAtRef.current = Date.now() + nextRemaining * 1000;
