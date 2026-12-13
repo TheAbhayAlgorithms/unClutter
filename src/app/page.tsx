@@ -773,11 +773,14 @@ export default function Home() {
                 <g>
                   {Array.from({ length: TIMER_TICK_COUNT }, (_, index) => {
                     const tickOpacity =
-                      0.16 +
-                      0.84 *
-                        Math.sin(
-                          (Math.PI * index) / (TIMER_TICK_COUNT - 1),
-                        );
+                      Math.round(
+                        (0.16 +
+                          0.84 *
+                            Math.sin(
+                              (Math.PI * index) / (TIMER_TICK_COUNT - 1),
+                            )) *
+                          1000,
+                      ) / 1000;
                     return (
                       <line
                         className={`dial-tick${index < elapsedTicks ? " elapsed" : ""}`}

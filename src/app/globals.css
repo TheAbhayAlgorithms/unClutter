@@ -22,6 +22,7 @@
       --timer-icon-bg: #e7e7e7;
       --timer-button-top: #e7e7e7;
       --timer-button-bottom: #fff;
+      --focus-outline: #777;
     }
 
     :root[data-theme="dark"] {
@@ -45,6 +46,7 @@
       --timer-icon-bg: #262626;
       --timer-button-top: #252525;
       --timer-button-bottom: #121212;
+      --focus-outline: #aaa;
     }
 
     * { box-sizing: border-box; }
@@ -58,7 +60,10 @@
       transition: background .35s ease, color .25s ease;
     }
 
-    button, input { font: inherit; }
+    button, input {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
     button { color: inherit; }
 
     .app-shell {
@@ -154,6 +159,12 @@
       background: var(--card);
       box-shadow: 0 3px 12px rgba(0,0,0,.1);
     }
+
+    .switch-button:not([aria-selected="true"]):hover {
+      color: var(--ink);
+      background: var(--field);
+    }
+    .switch-button:active { transform: scale(.97); }
 
     main { flex: 1; }
 
@@ -367,7 +378,7 @@
       border-radius: 0;
       background: transparent;
       box-shadow: none;
-      transition: background .25s ease;
+      transition: background .2s ease, border-radius .2s ease;
     }
 
     .add-task input {
@@ -383,7 +394,10 @@
     }
 
     .add-task input::placeholder { color: var(--muted); opacity: .8; }
-    .add-task:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
+    .add-task:hover, .add-task:focus-within {
+      border-radius: 18px;
+      background: var(--field);
+    }
 
     .add-button {
       width: 36px;
@@ -556,7 +570,7 @@
     .completion-message.visible { margin: 10px 0 0; opacity: 1; }
 
     button:focus-visible, input:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--focus-outline);
       outline-offset: 3px;
     }
 
