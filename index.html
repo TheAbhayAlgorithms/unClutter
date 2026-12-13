@@ -433,7 +433,13 @@
       display: grid;
       place-items: center;
       margin: 8px auto 18px;
+      border-radius: 50%;
+      cursor: ew-resize;
+      touch-action: pan-y;
+      user-select: none;
     }
+
+    .timer-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
     .timer-ring { width: 100%; height: 100%; overflow: visible; }
     .dial-face { fill: var(--dial-bg); }
@@ -493,78 +499,28 @@
     .timer-adjustment:hover { background: var(--soft-control); }
     .timer-adjustment:active { transform: scale(.98); }
 
-    .duration-choices {
-      display: flex;
-      gap: 8px;
-      margin: 0 0 12px;
-      padding: 5px;
-      border-radius: 999px;
-      background: var(--soft-control);
-    }
-
-    .duration-choice {
-      min-width: 63px;
-      padding: 9px 13px;
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
       border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      cursor: pointer;
-      transition: .2s ease;
     }
-
-    .duration-choice[aria-pressed="true"] {
-      background: var(--card);
-      color: var(--accent);
-      box-shadow: 0 3px 12px rgba(0,0,0,.1);
-    }
-
-    .custom-duration {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin: 0 0 24px;
-    }
-
-    .custom-duration label { color: var(--muted); font-size: 13px; }
-
-    .custom-duration input {
-      width: 82px;
-      height: 36px;
-      padding: 0 8px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: var(--field);
-      color: var(--ink);
-      font-size: 13px;
-      text-align: center;
-    }
-
-    .duration-set {
-      padding: 8px 14px;
-      border: 0;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .duration-set:hover { filter: brightness(1.08); }
 
     .completion-message {
-      min-height: 22px;
-      margin: 10px 0 0;
+      min-height: 0;
+      margin: 0;
       color: var(--muted);
       font-size: 14px;
       text-align: center;
       opacity: 0;
       transition: opacity .25s ease;
     }
-    .completion-message.visible { opacity: 1; }
+    .completion-message.visible { margin: 10px 0 0; opacity: 1; }
 
     footer {
       padding-top: 28px;
@@ -651,31 +607,22 @@
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5a1 1 0 0 1 1.5-.86l10 6.5a1 1 0 0 1 0 1.72l-10 6.5A1 1 0 0 1 8 18.5z"></path></svg>
             </button>
           </div>
-          <div class="timer-wrap" aria-label="Focus countdown">
+          <div class="timer-wrap" id="timerDial" role="slider" aria-label="Focus timer duration" aria-describedby="dialInstructions" aria-valuemin="1" aria-valuenow="25" aria-valuetext="25 minutes" tabindex="0">
             <svg class="timer-ring" viewBox="0 0 100 100" aria-hidden="true">
               <circle class="dial-face" cx="50" cy="50" r="39"></circle>
               <g id="timerTicks"></g>
             </svg>
-            <div class="timer-display" role="timer" aria-live="off">
+            <div class="timer-display" aria-hidden="true">
               <span class="timer-readout" id="timerReadout">25</span>
               <span class="timer-unit">mins</span>
             </div>
           </div>
+          <span class="sr-only" id="dialInstructions">Drag left to decrease or right to increase the duration by one minute per 12 pixels. Use the left and right arrow keys to adjust by one minute.</span>
           <div class="timer-adjustments">
             <button class="timer-adjustment" id="minusFive" type="button" aria-label="Decrease duration by 5 minutes">-5</button>
             <button class="timer-adjustment" id="plusFive" type="button" aria-label="Increase duration by 5 minutes">+5</button>
           </div>
         </div>
-        <div class="duration-choices" role="group" aria-label="Focus duration">
-          <button class="duration-choice" type="button" data-minutes="15" aria-pressed="false">15 min</button>
-          <button class="duration-choice" type="button" data-minutes="25" aria-pressed="true">25 min</button>
-          <button class="duration-choice" type="button" data-minutes="50" aria-pressed="false">50 min</button>
-        </div>
-        <form class="custom-duration" id="customDurationForm">
-          <label for="customMinutes">Custom</label>
-          <input id="customMinutes" type="number" min="1" step="1" inputmode="numeric" placeholder="Minutes" required>
-          <button class="duration-set" type="submit">Set</button>
-        </form>
         <p class="completion-message" id="completionMessage" role="status">Focus complete</p>
       </section>
     </main>
@@ -707,18 +654,19 @@
       const focusScreen = document.getElementById("focusScreen");
       const timerReadout = document.getElementById("timerReadout");
       const timerTicks = document.getElementById("timerTicks");
+      const timerDial = document.getElementById("timerDial");
       const startPauseButton = document.getElementById("startPauseButton");
       const minusFiveButton = document.getElementById("minusFive");
       const plusFiveButton = document.getElementById("plusFive");
       const completionMessage = document.getElementById("completionMessage");
-      const customDurationForm = document.getElementById("customDurationForm");
-      const customMinutesInput = document.getElementById("customMinutes");
       let tasks = [];
       let duration = 25 * 60;
       let remaining = duration;
       let timerInterval = null;
       let endsAt = null;
       let running = false;
+      let dragStartX = null;
+      let dragStartMinutes = null;
       let audioContext = null;
       let taskFilter = "all";
       const timerTickElements = Array.from({ length: 60 }, (_, index) => {
@@ -953,6 +901,7 @@
         const label = running ? "Pause focus timer" : "Start focus timer";
         startPauseButton.setAttribute("aria-label", label);
         startPauseButton.title = label;
+        timerDial.setAttribute("aria-disabled", String(running));
         startPauseButton.innerHTML = running
           ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>'
           : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5a1 1 0 0 1 1.5-.86l10 6.5a1 1 0 0 1 0 1.72l-10 6.5A1 1 0 0 1 8 18.5z"></path></svg>';
@@ -961,9 +910,8 @@
       function setDurationInMinutes(minutes) {
         duration = minutes * 60;
         remaining = duration;
-        document.querySelectorAll(".duration-choice").forEach(choice => {
-          choice.setAttribute("aria-pressed", String(Number(choice.dataset.minutes) === minutes));
-        });
+        timerDial.setAttribute("aria-valuenow", String(minutes));
+        timerDial.setAttribute("aria-valuetext", `${minutes} ${minutes === 1 ? "minute" : "minutes"}`);
         completionMessage.classList.remove("visible");
         renderTimer();
       }
@@ -1041,39 +989,48 @@
         renderTimer();
       });
 
-      document.querySelectorAll(".duration-choice").forEach(button => {
-        button.addEventListener("click", () => {
-          if (running) return;
-          customMinutesInput.value = "";
-          customMinutesInput.setCustomValidity("");
-          setDurationInMinutes(Number(button.dataset.minutes));
-        });
-      });
-
-      customDurationForm.addEventListener("submit", event => {
-        event.preventDefault();
-        if (running) return;
-        const minutes = customMinutesInput.valueAsNumber;
-        if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * 60 * 1000)) {
-          customMinutesInput.setCustomValidity("Enter a whole number of minutes within the supported range.");
-          customMinutesInput.reportValidity();
-          return;
-        }
-        customMinutesInput.setCustomValidity("");
-        setDurationInMinutes(minutes);
-      });
-
       function adjustDurationByFive(minutes) {
         if (running) return;
         const nextMinutes = Math.max(1, duration / 60 + minutes);
         if (!Number.isSafeInteger(nextMinutes * 60 * 1000)) return;
-        customMinutesInput.value = "";
-        customMinutesInput.setCustomValidity("");
         setDurationInMinutes(nextMinutes);
       }
 
       minusFiveButton.addEventListener("click", () => adjustDurationByFive(-5));
       plusFiveButton.addEventListener("click", () => adjustDurationByFive(5));
+
+      timerDial.addEventListener("pointerdown", event => {
+        if (running || (event.pointerType === "mouse" && event.button !== 0)) return;
+        dragStartX = event.clientX;
+        dragStartMinutes = duration / 60;
+        timerDial.setPointerCapture(event.pointerId);
+      });
+
+      timerDial.addEventListener("pointermove", event => {
+        if (dragStartX === null || dragStartMinutes === null || running) return;
+        const minuteChange = Math.trunc((event.clientX - dragStartX) / 12);
+        const nextMinutes = Math.max(1, dragStartMinutes + minuteChange);
+        if (nextMinutes !== duration / 60) setDurationInMinutes(nextMinutes);
+      });
+
+      function stopDialDrag(event) {
+        dragStartX = null;
+        dragStartMinutes = null;
+        if (timerDial.hasPointerCapture(event.pointerId)) {
+          timerDial.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      timerDial.addEventListener("pointerup", stopDialDrag);
+      timerDial.addEventListener("pointercancel", stopDialDrag);
+      timerDial.addEventListener("keydown", event => {
+        const minuteChange = event.key === "ArrowLeft" ? -1
+          : event.key === "ArrowRight" ? 1
+          : 0;
+        if (!minuteChange || running) return;
+        event.preventDefault();
+        setDurationInMinutes(Math.max(1, duration / 60 + minuteChange));
+      });
 
       renderCurrentDate();
       renderGreeting();
