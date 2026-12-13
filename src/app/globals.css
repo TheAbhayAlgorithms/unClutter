@@ -585,6 +585,17 @@
       .timer-unit { font-size: 22px; }
     }
 
+    @media (max-width: 480px) {
+      .timer-card { padding: 20px 16px; border-radius: 40px; }
+      .timer-card-controls {
+        position: static;
+        width: 100%;
+        height: auto;
+        margin-bottom: 16px;
+      }
+      .timer-wrap { margin-bottom: 20px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
