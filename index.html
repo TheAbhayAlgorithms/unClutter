@@ -943,17 +943,32 @@
       tasksTab.addEventListener("click", () => showScreen("tasks"));
       focusTab.addEventListener("click", () => showScreen("focus"));
 
-      function formatTime(seconds) {
-        const minutes = Math.floor(seconds / 60);
-        const remainder = seconds % 60;
-        return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+      function renderTimer() {
+        timerReadout.textContent = String(Math.ceil(remaining / 60));
+        const progress = duration > 0 ? (duration - remaining) / duration : 0;
+        const elapsedTicks = Math.floor(progress * timerTickElements.length);
+        timerTickElements.forEach((tick, index) => {
+          tick.classList.toggle("elapsed", index < elapsedTicks);
+        });
       }
 
-      function renderTimer() {
-        timerReadout.textContent = formatTime(remaining);
-        const progress = duration > 0 ? (duration - remaining) / duration : 0;
-        ringProgress.style.strokeDasharray = `${ringCircumference} ${ringCircumference}`;
-        ringProgress.style.strokeDashoffset = String(ringCircumference * (1 - progress));
+      function updatePlayPauseButton() {
+        const label = running ? "Pause focus timer" : "Start focus timer";
+        startPauseButton.setAttribute("aria-label", label);
+        startPauseButton.title = label;
+        startPauseButton.innerHTML = running
+          ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>'
+          : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5a1 1 0 0 1 1.5-.86l10 6.5a1 1 0 0 1 0 1.72l-10 6.5A1 1 0 0 1 8 18.5z"></path></svg>';
+      }
+
+      function setDurationInMinutes(minutes) {
+        duration = minutes * 60;
+        remaining = duration;
+        document.querySelectorAll(".duration-choice").forEach(choice => {
+          choice.setAttribute("aria-pressed", String(Number(choice.dataset.minutes) === minutes));
+        });
+        completionMessage.classList.remove("visible");
+        renderTimer();
       }
 
       function playCompletionSound() {
@@ -986,7 +1001,7 @@
         running = false;
         remaining = 0;
         endsAt = null;
-        startPauseButton.textContent = "Start";
+        updatePlayPauseButton();
         completionMessage.classList.add("visible");
         renderTimer();
         playCompletionSound();
@@ -1006,14 +1021,14 @@
           remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
           running = false;
           endsAt = null;
-          startPauseButton.textContent = "Start";
+          updatePlayPauseButton();
           renderTimer();
           return;
         }
         if (remaining === 0) remaining = duration;
         running = true;
         endsAt = Date.now() + remaining * 1000;
-        startPauseButton.textContent = "Pause";
+        updatePlayPauseButton();
         timerInterval = window.setInterval(tick, 250);
         tick();
       });
@@ -1024,7 +1039,7 @@
         running = false;
         endsAt = null;
         remaining = duration;
-        startPauseButton.textContent = "Start";
+        updatePlayPauseButton();
         completionMessage.classList.remove("visible");
         renderTimer();
       });
@@ -1032,15 +1047,9 @@
       document.querySelectorAll(".duration-choice").forEach(button => {
         button.addEventListener("click", () => {
           if (running) return;
-          duration = Number(button.dataset.minutes) * 60;
-          remaining = duration;
           customMinutesInput.value = "";
           customMinutesInput.setCustomValidity("");
-          document.querySelectorAll(".duration-choice").forEach(choice => {
-            choice.setAttribute("aria-pressed", String(choice === button));
-          });
-          completionMessage.classList.remove("visible");
-          renderTimer();
+          setDurationInMinutes(Number(button.dataset.minutes));
         });
       });
 
@@ -1048,20 +1057,26 @@
         event.preventDefault();
         if (running) return;
         const minutes = customMinutesInput.valueAsNumber;
-        if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * 60)) {
+        if (!Number.isSafeInteger(minutes) || minutes < 1 || !Number.isSafeInteger(minutes * 60 * 1000)) {
           customMinutesInput.setCustomValidity("Enter a whole number of minutes within the supported range.");
           customMinutesInput.reportValidity();
           return;
         }
         customMinutesInput.setCustomValidity("");
-        duration = minutes * 60;
-        remaining = duration;
-        document.querySelectorAll(".duration-choice").forEach(choice => {
-          choice.setAttribute("aria-pressed", "false");
-        });
-        completionMessage.classList.remove("visible");
-        renderTimer();
+        setDurationInMinutes(minutes);
       });
+
+      function adjustDurationByFive(minutes) {
+        if (running) return;
+        const nextMinutes = Math.max(1, duration / 60 + minutes);
+        if (!Number.isSafeInteger(nextMinutes * 60 * 1000)) return;
+        customMinutesInput.value = "";
+        customMinutesInput.setCustomValidity("");
+        setDurationInMinutes(nextMinutes);
+      }
+
+      minusFiveButton.addEventListener("click", () => adjustDurationByFive(-5));
+      plusFiveButton.addEventListener("click", () => adjustDurationByFive(5));
 
       renderCurrentDate();
       renderGreeting();
