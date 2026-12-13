@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#93a1a8">
+  <meta name="theme-color" content="#ffffff">
   <title>unclutter — a little more room</title>
   <style>
     :root {
@@ -11,16 +11,16 @@
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
-      --ink: #25313a;
-      --muted: #78838a;
+      --ink: #171717;
+      --muted: #9a9a9a;
       --card: #fff;
-      --accent: #2f55b8;
+      --accent: #f0444d;
       --sage: #b5d3a0;
-      --shadow: 0 18px 48px rgba(37, 49, 58, .12);
-      --line: rgba(37, 49, 58, .09);
-      --soft-control: rgba(39, 48, 54, .18);
-      --field: #f5f6f6;
-      --background: linear-gradient(160deg, #93a1a8 0%, #a9adae 49%, #c2bcb8 100%);
+      --shadow: 0 8px 24px rgba(0, 0, 0, .08);
+      --line: #e8e8e8;
+      --soft-control: #f3f3f3;
+      --field: #f6f6f6;
+      --background: #fff;
     }
 
     :root[data-theme="dark"] {
@@ -45,7 +45,6 @@
       margin: 0;
       color: var(--ink);
       background: var(--background);
-      background-attachment: fixed;
       transition: background .35s ease, color .25s ease;
     }
 
@@ -53,10 +52,10 @@
     button { color: inherit; }
 
     .app-shell {
-      width: min(100% - 36px, 520px);
+      width: min(100% - 40px, 440px);
       min-height: 100vh;
       margin: 0 auto;
-      padding: 28px 0 22px;
+      padding: 30px 0 22px;
       display: flex;
       flex-direction: column;
     }
@@ -69,10 +68,10 @@
     }
 
     .brand {
-      color: #fff;
-      font-size: 19px;
-      font-weight: 650;
-      letter-spacing: -.055em;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -.045em;
     }
 
     .theme-toggle {
@@ -80,15 +79,15 @@
       height: 42px;
       display: grid;
       place-items: center;
-      border: 1px solid rgba(255,255,255,.25);
+      border: 1px solid var(--line);
       border-radius: 50%;
-      background: rgba(255,255,255,.13);
-      color: #fff;
+      background: transparent;
+      color: var(--muted);
       cursor: pointer;
       transition: background .2s ease, transform .2s ease;
     }
 
-    .theme-toggle:hover { background: rgba(255,255,255,.24); }
+    .theme-toggle:hover { background: var(--field); }
     .theme-toggle:active { transform: scale(.94); }
     .theme-toggle svg { width: 19px; height: 19px; }
 
@@ -96,22 +95,20 @@
       align-self: center;
       display: flex;
       gap: 4px;
-      margin: 26px 0 30px;
-      padding: 5px;
-      border: 1px solid rgba(255,255,255,.12);
+      margin: 20px 0 34px;
+      padding: 4px;
+      border: 1px solid var(--line);
       border-radius: 999px;
       background: var(--soft-control);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
     }
 
     .switch-button {
-      min-width: 98px;
-      padding: 10px 19px;
+      min-width: 88px;
+      padding: 8px 17px;
       border: 0;
       border-radius: 999px;
       background: transparent;
-      color: rgba(255,255,255,.76);
+      color: var(--muted);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -135,27 +132,33 @@
 
     h1 {
       margin: 0 0 22px 2px;
-      color: #fff;
-      font-size: clamp(36px, 10vw, 48px);
+      color: var(--ink);
+      font-size: clamp(38px, 10vw, 48px);
       line-height: 1.05;
       letter-spacing: -.065em;
       font-weight: 620;
     }
 
+    h1::after {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin: 0 0 20px 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
     .task-card {
       overflow: hidden;
-      padding: 8px 22px;
-      border: 1px solid rgba(255,255,255,.28);
-      border-radius: 26px;
-      background: var(--card);
-      box-shadow: var(--shadow);
-      transition: background .25s ease;
+      padding: 0;
+      background: transparent;
     }
 
     .task-toolbar {
       display: flex;
       justify-content: flex-end;
-      margin: -7px 2px 10px;
+      margin: 0 0 8px;
     }
 
     .filter-control { position: relative; }
@@ -165,17 +168,17 @@
       align-items: center;
       gap: 8px;
       padding: 9px 13px;
-      border: 1px solid rgba(255,255,255,.24);
+      border: 1px solid var(--line);
       border-radius: 999px;
-      background: rgba(39,48,54,.16);
-      color: #fff;
+      background: var(--field);
+      color: var(--muted);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       transition: background .2s ease, transform .2s ease;
     }
 
-    .filter-button:hover, .filter-button[aria-expanded="true"] { background: rgba(39,48,54,.3); }
+    .filter-button:hover, .filter-button[aria-expanded="true"] { background: var(--soft-control); color: var(--ink); }
     .filter-button:active { transform: scale(.97); }
     .filter-button svg { width: 14px; height: 14px; }
 
@@ -211,16 +214,15 @@
 
     .task-list { list-style: none; margin: 0; padding: 0; }
     .task-row {
-      min-height: 64px;
+      min-height: 72px;
       display: flex;
       align-items: center;
       gap: 13px;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 2px dotted var(--line);
       animation: task-in .24s ease both;
       transition: opacity .2s ease, transform .2s ease;
     }
 
-    .task-row:last-child { border-bottom: 0; }
     .task-row.removing { opacity: 0; transform: translateX(12px); }
     @keyframes task-in {
       from { opacity: 0; transform: translateY(7px); }
@@ -234,10 +236,10 @@
       display: grid;
       place-items: center;
       padding: 0;
-      border: 1.5px solid #c5cbcd;
+      border: 1.5px solid #dedede;
       border-radius: 50%;
       background: transparent;
-      color: #496242;
+      color: #45583d;
       cursor: pointer;
       transition: background .2s ease, border-color .2s ease, transform .2s ease;
     }
@@ -253,7 +255,8 @@
       padding: 18px 0;
       overflow-wrap: anywhere;
       color: var(--ink);
-      font-size: 15px;
+      font-size: 16px;
+      font-weight: 560;
       line-height: 1.4;
       transition: color .2s ease;
     }
@@ -270,7 +273,7 @@
       border: 0;
       border-radius: 50%;
       background: transparent;
-      color: #a0a7aa;
+      color: #b0b0b0;
       cursor: pointer;
       transition: color .18s ease, background .18s ease, transform .18s ease;
     }
@@ -291,10 +294,10 @@
       gap: 9px;
       margin-top: 15px;
       padding: 5px;
-      border: 1px solid rgba(255,255,255,.25);
+      border: 0;
       border-radius: 999px;
-      background: var(--card);
-      box-shadow: 0 10px 28px rgba(37,49,58,.09);
+      background: transparent;
+      box-shadow: none;
       transition: background .25s ease;
     }
 
