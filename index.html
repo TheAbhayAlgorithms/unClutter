@@ -558,14 +558,9 @@
 
     .duration-set:hover { filter: brightness(1.08); }
 
-    .timer-actions { display: flex; justify-content: center; gap: 10px; }
-    .timer-button { min-width: 102px; padding: 13px 20px; font-size: 14px; }
-    .timer-button.secondary { background: var(--field); color: var(--ink); }
-    .timer-button.secondary:hover { background: var(--soft-control); }
-
     .completion-message {
       min-height: 22px;
-      margin: 17px 0 0;
+      margin: 10px 0 0;
       color: var(--muted);
       font-size: 14px;
       text-align: center;
@@ -590,8 +585,8 @@
     @media (max-width: 380px) {
       .app-shell { width: min(100% - 28px, 440px); padding-top: 20px; }
       .screen-switcher { margin: 16px 0 28px; }
-      .timer-actions { gap: 7px; }
-      .timer-button { min-width: 90px; padding: 12px 15px; }
+      .timer-card { padding: 12px; }
+      .timer-adjustment { min-height: 58px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
