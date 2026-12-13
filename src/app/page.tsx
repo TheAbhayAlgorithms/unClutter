@@ -769,15 +769,14 @@ export default function Home() {
                 <circle className="dial-face" cx="50" cy="50" r="49" />
                 <g>
                   {Array.from({ length: TIMER_TICK_COUNT }, (_, index) => {
-                    const majorTick = index % 5 === 0;
                     return (
                       <line
-                        className={`dial-tick${majorTick ? " major" : ""}${index < elapsedTicks ? " elapsed" : ""}`}
+                        className={`dial-tick${index < elapsedTicks ? " elapsed" : ""}`}
                         key={index}
                         x1="50"
                         x2="50"
-                        y1={majorTick ? "4" : "5"}
-                        y2={majorTick ? "11" : "10"}
+                        y1="5"
+                        y2="10"
                         transform={`rotate(${-80 + index * 4} 50 50)`}
                       />
                     );
